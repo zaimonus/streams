@@ -18,3 +18,50 @@ dev = [
     "ruff>=0.17.8",
     "ty>=1.5.0",
 ]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = [
+    # --- Correctness ---
+    "F",        # pyflakes
+
+    # --- Core style ---
+    "E",        # pycodestyle errors
+    "W",        # pycodestyle warnings
+    "I",        # import sorting
+
+    # --- Modern Python ---
+    "UP",       # pyupgrade
+
+    # --- Bug prevention ---
+    "B",        # flake8-bugbear
+    "SIM",      # flake8-simplify
+
+    # --- Testing ---
+    "PT",       # pytest style
+
+    # --- Conventions ---
+    "N",        # naming
+
+    # --- Documentation ---
+    "D",        # pydocstyle
+
+    # --- Exception style ---
+    "TRY",      # try/exception usage
+
+    # --- Security ---
+    "S",        # bandit
+]
+
+ignore = [
+    "E501", # let formatter handle line length
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]
+"!tests/**" = ["PT"]
