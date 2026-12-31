@@ -47,5 +47,5 @@ pre-commit:
 
 # Remove caches and build artifacts
 clean:
-    rm -rf .pytest_cache .ruff_cache .mypy_cache .ty_cache .coverage htmlcov dist build *.egg-info
+    rm -rf .pytest_cache .ruff_cache .coverage dist
     find . -type d -name __pycache__ -prune -exec rm -rf {} +
