@@ -2,9 +2,16 @@
 default:
     @just --list
 
+# Install dependencies and pre-commit hooks
+install: install-deps install-hooks
+
 # Sync project and dev dependencies with uv
-install:
+install-deps:
     uv sync --group dev
+
+# Install pre-commit git hooks
+install-hooks:
+    uv run pre-commit install
 
 # Run the test suite
 test:
@@ -33,6 +40,10 @@ check: lint typecheck test
 # Build source and wheel distributions
 build:
     uv build
+
+# Run all pre-commit hooks on all files
+pre-commit:
+    uv run pre-commit run --all-files
 
 # Remove caches and build artifacts
 clean:
