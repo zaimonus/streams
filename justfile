@@ -10,6 +10,10 @@ install:
 test:
     uv run pytest
 
+# Run the test suite with coverage
+coverage:
+    uv run pytest --cov=streams --cov-report=term-missing
+
 # Check for lint errors
 lint:
     uv run ruff check .
