@@ -11,3 +11,4 @@ wheels/
 
 # Coverage data
 .coverage
+coverage.json
