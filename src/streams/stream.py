@@ -6,7 +6,11 @@ from itertools import dropwhile, islice
 from typing import Any, cast, overload
 
 from streams.collectors import Collector
-from streams.exceptions import NoSuchElementError
+from streams.exceptions import (
+    EmptyReductionError,
+    EmptyStreamError,
+    NegativeArgumentError,
+)
 
 _MISSING = sentinel("_MISSING")
 
@@ -55,6 +59,7 @@ class Stream[T]:
     __slots__ = ("_source",)
 
     def __init__(self, source: Callable[[], Iterator[T]]) -> None:
+        """Initialize the stream with a source iterator factory."""
         self._source = source
 
     # ------------------------------------------------------------------
@@ -188,7 +193,7 @@ class Stream[T]:
     def limit(self, max_size: int) -> Stream[T]:
         """Truncate the stream to at most ``max_size`` elements."""
         if max_size < 0:
-            raise ValueError("limit must be non-negative")
+            raise NegativeArgumentError("limit")
 
         def source() -> Iterator[T]:
             yield from islice(self._source(), max_size)
@@ -198,7 +203,7 @@ class Stream[T]:
     def skip(self, n: int) -> Stream[T]:
         """Discard the first ``n`` elements."""
         if n < 0:
-            raise ValueError("skip must be non-negative")
+            raise NegativeArgumentError("skip")
 
         def source() -> Iterator[T]:
             yield from islice(self._source(), n, None)
@@ -271,9 +276,7 @@ class Stream[T]:
     def to_dict[K](self, key: Callable[[T], K], value: None = None) -> dict[K, T]: ...
 
     @overload
-    def to_dict[K, V](
-        self, key: Callable[[T], K], value: Callable[[T], V]
-    ) -> dict[K, V]: ...
+    def to_dict[K, V](self, key: Callable[[T], K], value: Callable[[T], V]) -> dict[K, V]: ...
 
     def to_dict[K, V](
         self,
@@ -310,9 +313,7 @@ class Stream[T]:
             try:
                 first_item = next(iterator)
             except StopIteration:
-                raise NoSuchElementError(
-                    "cannot reduce an empty stream without an initial value"
-                ) from None
+                raise EmptyReductionError from None
             return _reduce(function, iterator, first_item)
         return _reduce(function, self._source(), initial)
 
@@ -330,7 +331,7 @@ class Stream[T]:
         try:
             return next(iterator)
         except StopIteration:
-            raise NoSuchElementError("stream is empty") from None
+            raise EmptyStreamError from None
 
     def find_first(self) -> T | None:
         """Return the first element, or ``None`` if the stream is empty."""
@@ -384,4 +385,5 @@ class Stream[T]:
     # ------------------------------------------------------------------
 
     def __iter__(self) -> Iterator[T]:
+        """Return a fresh iterator over the stream's elements."""
         return self._source()

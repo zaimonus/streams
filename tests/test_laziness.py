@@ -1,7 +1,10 @@
+"""Tests for lazy stream evaluation."""
+
 from streams import Stream
 
 
 def test_creating_pipeline_does_not_iterate_source():
+    """Creating a pipeline does not consume the underlying source."""
     calls: list[int] = []
 
     def source():
@@ -21,6 +24,7 @@ def test_creating_pipeline_does_not_iterate_source():
 
 
 def test_each_terminal_reruns_the_pipeline():
+    """Each terminal operation runs the pipeline from the start."""
     calls: list[int] = []
     stream = Stream.range(3).peek(calls.append)
     assert calls == []
@@ -30,6 +34,7 @@ def test_each_terminal_reruns_the_pipeline():
 
 
 def test_limit_stops_pulling_from_upstream():
+    """Limit stops consuming upstream elements once satisfied."""
     seen: list[int] = []
     result = Stream.range(100).peek(seen.append).limit(3).to_list()
     assert result == [0, 1, 2]
@@ -37,6 +42,7 @@ def test_limit_stops_pulling_from_upstream():
 
 
 def test_take_while_stops_at_first_failure():
+    """Take-while stops after the first element failing the predicate."""
     seen: list[int] = []
     result = Stream.range(100).peek(seen.append).take_while(lambda x: x < 3).to_list()
     assert result == [0, 1, 2]
@@ -44,11 +50,13 @@ def test_take_while_stops_at_first_failure():
 
 
 def test_infinite_stream_with_limit():
+    """Limit and skip make infinite streams finite to consume."""
     assert Stream.generate(lambda: 7).limit(4).to_list() == [7, 7, 7, 7]
     assert Stream.iterate(1, lambda x: x + 1).skip(5).limit(3).to_list() == [6, 7, 8]
 
 
 def test_short_circuit_terminals_on_infinite_stream():
+    """Short-circuit terminal operations work on infinite streams."""
     pulled: list[int] = []
     naturals = Stream.generate(lambda: len(pulled)).peek(pulled.append)
 
@@ -65,6 +73,7 @@ def test_short_circuit_terminals_on_infinite_stream():
 
 
 def test_lazy_concat_does_not_touch_second_stream_until_needed():
+    """Concat does not consume the second stream before the first is exhausted."""
     first_seen: list[int] = []
     second_seen: list[int] = []
     first = Stream.range(3).peek(first_seen.append)
@@ -83,6 +92,7 @@ def test_lazy_concat_does_not_touch_second_stream_until_needed():
 
 
 def test_interleaved_iterators_over_memoized_source():
+    """Independent iterators over a memoized source do not interfere."""
     stream = Stream.from_iterable(iter([1, 2, 3]))
     first = iter(stream)
     second = iter(stream)
